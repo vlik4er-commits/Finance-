@@ -383,6 +383,114 @@
       color: var(--red);
     }
 
+    /* Pie / Donut Chart by Categories */
+    .chart-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .donut-box {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #categoryPieChart {
+      width: 210px;
+      height: 210px;
+      display: block;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .donut-center-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .donut-center-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .legend-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      gap: 10px;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .legend-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .legend-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+
+    .legend-pct {
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .legend-sum {
+      font-weight: 700;
+      color: var(--red);
+    }
+
     /* Filter pills */
     .filter-row {
       display: flex;
@@ -435,7 +543,11 @@
     .tx-meta {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
     }
 
     .tx-badge {
@@ -446,7 +558,17 @@
       border-radius: 6px;
       font-weight: 600;
       font-size: 11px;
-      margin-right: 4px;
+    }
+
+    .tx-cat-badge {
+      display: inline-block;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 11px;
     }
 
     .tx-right {
@@ -667,7 +789,6 @@
       color: #fff;
       border: none;
       padding: 13px;
-      border-radius:
       border-radius: 14px;
       font-size: 15px;
       font-weight: 700;
@@ -698,6 +819,8 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .modal h3 {
@@ -724,6 +847,23 @@
       font-size: 15px;
       outline: none;
       background: #f9fafb;
+      color: var(--text);
+    }
+
+    .inline-add-cat {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .inline-add-cat input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #f9fafb;
+      outline: none;
     }
 
     .modal-actions {
@@ -843,6 +983,24 @@
         </div>
       </div>
 
+      <!-- Pie / Donut Chart of Expenses by Category -->
+      <div class="card">
+        <div class="section-label">
+          <span>🥧 Доли расходов по категориям</span>
+          <span style="font-size:11px; color:var(--muted);" id="chartPeriodHint">% от общих трат</span>
+        </div>
+        <div class="chart-wrap">
+          <div class="donut-box">
+            <canvas id="categoryPieChart" width="420" height="420"></canvas>
+            <div class="donut-center">
+              <span class="donut-center-sub">Всего трат</span>
+              <span class="donut-center-val" id="donutTotalLabel">0 ₪</span>
+            </div>
+          </div>
+          <div class="legend-list" id="categoryLegend"></div>
+        </div>
+      </div>
+
       <!-- Operations History -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -920,12 +1078,20 @@
         <select id="txCardSelect"></select>
       </div>
       <div class="field">
+        <label>Категория</label>
+        <select id="txCategorySelect"></select>
+        <div class="inline-add-cat">
+          <input type="text" id="newCatInput" placeholder="Своя категория (например: Аренда, Проезд)...">
+          <button type="button" class="btn-soft" style="padding:8px 12px; font-size:12px;" onclick="addCategoryFromModal()">+ Категория</button>
+        </div>
+      </div>
+      <div class="field">
         <label>Сумма (₪)</label>
         <input type="number" id="txAmount" placeholder="0" inputmode="decimal">
       </div>
       <div class="field">
-        <label>Название / Категория</label>
-        <input type="text" id="txTitle" placeholder="Например: Продукты, Кафе, Зарплата">
+        <label>Название / Описание</label>
+        <input type="text" id="txTitle" placeholder="Например: Продукты, Купон мак, Зарплата">
       </div>
       <div class="field">
         <label>Дата</label>
@@ -988,8 +1154,34 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'finance_tracker_v3';
-    const LEGACY_KEYS = ['finance_tracker_v2', 'finance_tracker_v1'];
+    const STORAGE_KEY = 'finance_tracker_v4';
+    const LEGACY_KEYS = ['finance_tracker_v3', 'finance_tracker_v2', 'finance_tracker_v1'];
+
+    const DEFAULT_CATEGORIES = [
+      'Оплата жилья',
+      'Коммунальные услуги',
+      'Еда',
+      'Проезд',
+      'Инвестиции',
+      'Связь и подписки',
+      'Покупки',
+      'Кафе и досуг',
+      'Здоровье и спорт',
+      'Прочее'
+    ];
+
+    const CHART_COLORS = [
+      '#4f46e5',
+      '#dc2626',
+      '#059669',
+      '#d97706',
+      '#0891b2',
+      '#7c3aed',
+      '#db2777',
+      '#65a30d',
+      '#4b5563',
+      '#ea580c'
+    ];
 
     let cycleOffset = 0;
     let currentTxType = 'expense';
@@ -1006,6 +1198,7 @@
       cushionNote: '',
       portfolioAmount: 0,
       portfolioNote: '',
+      categories: [...DEFAULT_CATEGORIES],
       cards: [
         { id: 'card_1', name: 'Карта 1', note: 'Основная' },
         { id: 'card_2', name: 'Карта 2', note: '' },
@@ -1040,6 +1233,9 @@
           state = { ...state, ...parsed };
           if (!Array.isArray(state.cards) || state.cards.length === 0) {
             state.cards = [{ id: 'card_1', name: 'Карта 1', note: '' }];
+          }
+          if (!Array.isArray(state.categories) || state.categories.length === 0) {
+            state.categories = [...DEFAULT_CATEGORIES];
           }
           if (!Array.isArray(state.transactions)) state.transactions = [];
           if (!Array.isArray(state.goals)) state.goals = [];
@@ -1132,6 +1328,30 @@
       persist();
     }
 
+    function populateCategorySelect(selectedValue = null) {
+      const select = document.getElementById('txCategorySelect');
+      select.innerHTML = state.categories
+        .map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
+        .join('');
+      if (selectedValue && state.categories.includes(selectedValue)) {
+        select.value = selectedValue;
+      } else if (currentTxType === 'expense' && state.categories.includes('Еда')) {
+        select.value = 'Еда';
+      }
+    }
+
+    function addCategoryFromModal() {
+      const input = document.getElementById('newCatInput');
+      const name = input.value.trim();
+      if (!name) return;
+      if (!state.categories.includes(name)) {
+        state.categories.push(name);
+        persist();
+      }
+      input.value = '';
+      populateCategorySelect(name);
+    }
+
     function openCardModal() {
       document.getElementById('newCardName').value = '';
       document.getElementById('newCardNote').value = '';
@@ -1169,6 +1389,7 @@
       document.getElementById('txModalTitle').textContent = type === 'income' ? 'Новый доход (+)' : 'Новый расход (-)';
       document.getElementById('txAmount').value = '';
       document.getElementById('txTitle').value = '';
+      document.getElementById('newCatInput').value = '';
       document.getElementById('txDate').value = toIsoDate(new Date());
 
       const select = document.getElementById('txCardSelect');
@@ -1177,12 +1398,14 @@
         select.value = selectedCardFilter;
       }
 
+      populateCategorySelect();
       document.getElementById('txModal').classList.add('open');
     }
 
     function saveTransaction() {
       const amount = parseFloat(document.getElementById('txAmount').value);
-      const title = document.getElementById('txTitle').value.trim() || (currentTxType === 'income' ? 'Доход' : 'Расход');
+      const category = document.getElementById('txCategorySelect').value || 'Прочее';
+      const title = document.getElementById('txTitle').value.trim() || category;
       const cardId = document.getElementById('txCardSelect').value;
       const dateStr = document.getElementById('txDate').value || toIsoDate(new Date());
 
@@ -1195,6 +1418,7 @@
         id: 'tx_' + Date.now(),
         type: currentTxType,
         amount,
+        category,
         title,
         cardId,
         date: dateStr
@@ -1403,6 +1627,76 @@
       }
     }
 
+    function renderCategoryPieChart(expenseTxs, totalExpense) {
+      const canvas = document.getElementById('categoryPieChart');
+      const ctx = canvas.getContext('2d');
+      const legendEl = document.getElementById('categoryLegend');
+      document.getElementById('donutTotalLabel').textContent = `${totalExpense.toLocaleString('ru-RU')} ₪`;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const outerR = 175;
+      const innerR = 105;
+
+      const byCategory = {};
+      expenseTxs.forEach(tx => {
+        const cat = tx.category || 'Прочее';
+        byCategory[cat] = (byCategory[cat] || 0) + tx.amount;
+      });
+
+      const entries = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+
+      if (totalExpense <= 0 || entries.length === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.arc(cx, cy, innerR, 0, Math.PI * 2, true);
+        ctx.fillStyle = '#e5e7eb';
+        ctx.fill();
+        legendEl.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:13px; padding:6px 0;">Добавьте расход с категорией — здесь появится круг с долями от общих трат.</div>';
+        return;
+      }
+
+      let startAngle = -Math.PI / 2;
+      const coloredEntries = entries.map(([cat, sum], idx) => {
+        const color = CHART_COLORS[idx % CHART_COLORS.length];
+        const share = sum / totalExpense;
+        const pct = Math.round(share * 100);
+        const endAngle = startAngle + share * Math.PI * 2;
+
+        ctx.beginPath();
+        ctx.moveTo(cx + innerR * Math.cos(startAngle), cy + innerR * Math.sin(startAngle));
+        ctx.arc(cx, cy, outerR, startAngle, endAngle);
+        ctx.arc(cx, cy, innerR, endAngle, startAngle, true);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        startAngle = endAngle;
+        return { cat, sum, pct, color };
+      });
+
+      legendEl.innerHTML = coloredEntries.map(item => `
+        <div class="legend-row">
+          <div class="legend-left">
+            <span class="legend-swatch" style="background:${item.color};"></span>
+            <span class="legend-name">${escapeHtml(item.cat)}</span>
+          </div>
+          <div class="legend-right">
+            <span class="legend-pct">${item.pct}%</span>
+            <span class="legend-sum">-${item.sum.toLocaleString('ru-RU')} ₪</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
     }
@@ -1429,11 +1723,13 @@
       const spentByCard = {};
       state.cards.forEach(c => spentByCard[c.id] = 0);
 
+      const expenseTxs = [];
       cycleTxs.forEach(tx => {
         if (tx.type === 'income') {
           totalIncome += tx.amount;
         } else {
           totalExpense += tx.amount;
+          expenseTxs.push(tx);
           if (spentByCard[tx.cardId] !== undefined) {
             spentByCard[tx.cardId] += tx.amount;
           } else {
@@ -1458,6 +1754,8 @@
       document.getElementById('totalIncome').textContent = `+${totalIncome.toLocaleString('ru-RU')} ₪`;
       document.getElementById('totalExpense').textContent = `-${totalExpense.toLocaleString('ru-RU')} ₪`;
       document.getElementById('cardsTotalSpent').textContent = `-${totalExpense.toLocaleString('ru-RU')} ₪`;
+
+      renderCategoryPieChart(expenseTxs, totalExpense);
 
       const cardsListEl = document.getElementById('cardsSummaryList');
       cardsListEl.innerHTML = state.cards.map(c => {
@@ -1497,13 +1795,18 @@
         txListEl.innerHTML = filteredTxs.map(tx => {
           const cardObj = state.cards.find(c => c.id === tx.cardId);
           const cardName = cardObj ? cardObj.name : 'Карта';
+          const catLabel = tx.category || 'Прочее';
           const sign = tx.type === 'income' ? '+' : '-';
           const color = tx.type === 'income' ? 'var(--green)' : 'var(--red)';
           return `
             <div class="tx-item">
               <div>
                 <div class="tx-title">${escapeHtml(tx.title)}</div>
-                <div class="tx-meta"><span class="tx-badge">${escapeHtml(cardName)}</span> ${tx.date}</div>
+                <div class="tx-meta">
+                  <span class="tx-badge">${escapeHtml(cardName)}</span>
+                  <span class="tx-cat-badge">${escapeHtml(catLabel)}</span>
+                  <span>${tx.date}</span>
+                </div>
               </div>
               <div class="tx-right">
                 <strong style="color:${color}; font-size:15px;">${sign}${tx.amount.toLocaleString('ru-RU')} ₪</strong>
