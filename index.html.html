@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Финансы и План</title>
+<style>
+  :root {
+    --bg: #f3f4f8;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --primary: #4f46e5;
+    --primary-light: #eef2ff;
+    --green: #10b981;
+    --green-bg: #ecfdf5;
+    --red: #ef4444;
+    --red-bg: #fef2f2;
+    --border: #e5e7eb;
+    --radius: 18px;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 16px 14px 48px;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.04);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .logo-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .title-block p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .currency-switch {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 12px;
+  }
+  .curr-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 10px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .curr-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-soft { background: var(--primary-light); color: var(--primary); }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+  .backup-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .backup-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .period-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .period-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .nav-arrow {
+    border: none;
+    background: #fff;
+    width: 36px;
+    height: 32px;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .balance-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .badge-status {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--green-bg);
+    color: var(--green);
+  }
+  .badge-status.neg {
+    background: var(--red-bg);
+    color: var(--red);
+  }
+  .big-amount {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .sub-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 12px;
+    border: 1px solid var(--border);
+  }
+  .stat-box label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .inline-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 8px;
+  }
+  .inline-input-wrap input {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    background: transparent;
+  }
+  .tx-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tx-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .tx-meta {
+    display: flex;
+    flex-direction: column;
+  }
+  .tx-cat { font-weight: 600; }
+  .tx-date { font-size: 11px; color: var(--muted); }
+  .tx-right { display: flex; align-items: center; gap: 8px; }
+  .tx-amt.inc { color: var(--green); font-weight: 700; }
+  .tx-amt.exp { color: var(--red); font-weight: 700; }
+  .del-btn {
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Calendar & Goals */
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .day-cell {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+  }
+  .day-cell.selected {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .day-cell.has-plan::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--green);
+    position: absolute;
+    bottom: 4px;
+  }
+  .day-cell.selected.has-plan::after { background: #fff; }
+
+  .goal-item {
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .goal-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .progress-bg {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 99px;
+  }
+  .hour-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .hour-label {
+    width: 48px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .hour-input {
+    flex: 1;
+    border: 1px solid transparent;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .hour-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 18px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    font-size: 15px;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111827;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="card">
+    <div class="header-top">
+      <div class="logo-badge">$</div>
+      <div class="title-block">
+        <h1>Финансы и План</h1>
+        <p>Цикл с 10-го по 10-е число</p>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="currency-switch" id="currencySwitch">
+        <button class="curr-btn active" data-curr="₪">₪</button>
+        <button class="curr-btn" data-curr="$">$</button>
+        <button class="curr-btn" data-curr="€">€</button>
+        <button class="curr-btn" data-curr="₽">₽</button>
+      </div>
+      <button class="btn btn-green" onclick="openTxModal('inc')">+ Доход</button>
+      <button class="btn btn-red" onclick="openTxModal('exp')">- Расход</button>
+    </div>
+
+    <div class="controls-row" style="margin-bottom:0;">
+      <button class="btn btn-primary" id="navToggleBtn" onclick="toggleView()">📅 Календарь и Цели</button>
+      <button class="btn btn-outline" onclick="openBaseModal()">✏️ Нач. баланс</button>
+    </div>
+
+    <!-- Backup Controls for iOS Files -->
+    <div class="backup-bar">
+      <button class="btn btn-soft btn-sm" onclick="exportBackup()">💾 Сохранить копию</button>
+      <button class="btn btn-outline btn-sm" onclick="triggerImport()">📂 Загрузить копию</button>
+      <input type="file" id="importFileInput" accept=".json,application/json,text/plain" style="display:none" onchange="importBackup(event)">
+    </div>
+    <div class="backup-hint" id="lastSavedHint">Автосохранение в браузере + экспорт в «Файлы» iPhone</div>
+  </div>
+
+  <!-- VIEW 1: FINANCE -->
+  <div id="financeView" class="view active">
+    <div class="card">
+      <div class="section-label">Зарплатный период</div>
+      <div class="period-title" id="periodLabel">10 декабря 2026 — 9 января 2027</div>
+      <div class="period-nav">
+        <button class="nav-arrow" onclick="shiftCycle(-1)">‹</button>
+        <span style="font-size:13px;font-weight:700;" id="cycleRelLabel">Текущий цикл</span>
+        <button class="nav-arrow" onclick="shiftCycle(1)">›</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="balance-header">
+        <span style="font-weight:700;font-size:14px;">● Текущий баланс</span>
+        <span class="badge-status" id="balanceStatus">В плюсе</span>
+      </div>
+      <div class="big-amount" id="currentBalanceDisplay">0 ₪</div>
+      <div class="sub-note" id="baseBalanceNote">Базовый нач. баланс: 0 ₪</div>
+    </div>
+
+    <!-- Cushion & Portfolio -->
+    <div class="card">
+      <div class="section-label">Резервы и капитал</div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div class="stat-box">
+          <label for="cushionInput">🛡 Фин. подушка</label>
+          <div class="inline-input-wrap">
+            <input type="number" inputmode="decimal" id="cushionInput" placeholder="0" onchange="updateReserve('cushion', this.value)" oninput="updateReserve('cushion', this.value)">
+            <span class="curr-sym">₪</span>
+          </div>
+        </div>
+        <div class="stat-box">
+          <label for="portfolioInput">📈 Фин. портфель</label>
+          <div class="inline-input-wrap">
+            <input type="number" inputmode="decimal" id="portfolioInput" placeholder="0" onchange="updateReserve('portfolio', this.value)" oninput="updateReserve('portfolio', this.value)">
+            <span class="curr-sym">₪</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Income & Expense Summary -->
+    <div class="grid-2">
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:12px;color:var(--muted);font-weight:600;">Доходы (+)</div>
+        <div style="font-size:20px;font-weight:800;color:var(--green);margin-top:4px;" id="incTotalDisplay">+0 ₪</div>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:12px;color:var(--muted);font-weight:600;">Расходы (-)</div>
+        <div style="font-size:20px;font-weight:800;color:var(--red);margin-top:4px;" id="expTotalDisplay">-0 ₪</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;font-size:15px;">Операции за цикл</span>
+        <span style="font-size:12px;color:var(--muted);" id="txCountLabel">0 записей</span>
+      </div>
+      <div class="tx-list" id="txList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: CALENDAR & GOALS -->
+  <div id="calendarView" class="view">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-weight:800;font-size:16px;">🎯 Финансовые цели</span>
+        <button class="btn btn-soft btn-sm" onclick="openGoalModal()">+ Цель</button>
+      </div>
+      <div id="goalsList"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Дни зарплатного цикла</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px;" id="calPeriodHint">Нажмите на день для плана</div>
+      <div class="days-grid" id="daysGrid"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-weight:800;font-size:15px;" id="selectedDayTitle">План на день</span>
+        <span style="font-size:11px;color:var(--muted);">06:00 – 23:00</span>
+      </div>
+      <div id="hourlyList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Transaction -->
+<div class="modal-backdrop" id="txModal">
+  <div class="modal">
+    <h3 id="txModalTitle">Добавить доход</h3>
+    <div class="field">
+      <label>Сумма</label>
+      <input type="number" inputmode="decimal" id="txAmount" placeholder="Например, 500">
+    </div>
+    <div class="field">
+      <label>Категория / описание</label>
+      <input type="text" id="txNote" placeholder="Зарплата, продукты, транспорт...">
+    </div>
+    <div class="field">
+      <label>Дата</label>
+      <input type="date" id="txDate">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('txModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveTx()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Base Balance -->
+<div class="modal-backdrop" id="baseModal">
+  <div class="modal">
+    <h3>Начальный баланс цикла</h3>
+    <div class="field">
+      <label>Сумма на начало периода</label>
+      <input type="number" inputmode="decimal" id="baseAmountInput" placeholder="0">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('baseModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveBaseBalance()">Обновить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Goal -->
+<div class="modal-backdrop" id="goalModal">
+  <div class="modal">
+    <h3>Новая цель</h3>
+    <div class="field">
+      <label>Название цели</label>
+      <input type="text" id="goalName" placeholder="Отпуск, авто, резерв...">
+    </div>
+    <div class="field">
+      <label>Накоплено сейчас</label>
+      <input type="number" inputmode="decimal" id="goalCurrent" placeholder="0">
+    </div>
+    <div class="field">
+      <label>Целевая сумма</label>
+      <input type="number" inputmode="decimal" id="goalTarget" placeholder="10000">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('goalModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveGoal()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Сохранено</div>
+
+<script>
+  const STORAGE_KEY = 'fin_plan_app_v2';
+  const MONTHS_RU = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+  let state = {
+    currency: '₪',
+    cycleOffset: 0,
+    baseBalances: {}, // cycleKey -> number
+    cushion: 0,
+    portfolio: 0,
+    transactions: [], // {id, type, amount, note, date, cycleKey}
+    goals: [], // {id, name, current, target}
+    schedule: {}, // dateStr -> { "06:00": text }
+    selectedDate: null
+  };
+
+  let currentTxType = 'inc';
+  let currentView = 'finance';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = Object.assign(state, parsed);
+      }
+    } catch (e) {
+      console.warn('Storage read fallback', e);
+    }
+  }
+
+  function persistState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn('Storage write fallback', e);
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function getCycleBounds(offset = 0) {
+    const now = new Date();
+    let y = now.getFullYear();
+    let m = now.getMonth();
+    if (now.getDate() < 10) {
+      m -= 1;
+    }
+    m += offset;
+    const start = new Date(y, m, 10);
+    const end = new Date(start.getFullYear(), start.getMonth() + 1, 9);
+    const key = `${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,'0')}-10`;
+    return { start, end, key };
+  }
+
+  function formatDateISO(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function fmtNum(n) {
+    const val = Number(n) || 0;
+    return val.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+  }
+
+  function renderAll() {
+    const { start, end, key } = getCycleBounds(state.cycleOffset);
+    document.getElementById('periodLabel').textContent =
+      `${start.getDate()} ${MONTHS_RU[start.getMonth()]} ${start.getFullYear()} — ${end.getDate()} ${MONTHS_RU[end.getMonth()]} ${end.getFullYear()}`;
+
+    document.getElementById('cycleRelLabel').textContent =
+      state.cycleOffset === 0 ? 'Текущий цикл' : (state.cycleOffset > 0 ? `+${state.cycleOffset} цикл` : `${state.cycleOffset} цикл`);
+
+    // Currency buttons
+    document.querySelectorAll('.curr-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.curr === state.currency);
+    });
+    document.querySelectorAll('.curr-sym').forEach(el => el.textContent = state.currency);
+
+    // Reserves
+    document.getElementById('cushionInput').value = state.cushion || '';
+    document.getElementById('portfolioInput').value = state.portfolio || '';
+
+    // Transactions in cycle
+    const cycleTxs = state.transactions.filter(t => t.cycleKey === key);
+    let inc = 0, exp = 0;
+    cycleTxs.forEach(t => {
+      if (t.type === 'inc') inc += Number(t.amount) || 0;
+      else exp += Number(t.amount) || 0;
+    });
+
+    const base = Number(state.baseBalances[key]) || 0;
+    const current = base + inc - exp;
+
+    document.getElementById('currentBalanceDisplay').textContent = `${fmtNum(current)} ${state.currency}`;
+    document.getElementById('baseBalanceNote').textContent = `Базовый нач. баланс: ${fmtNum(base)} ${state.currency}`;
+    document.getElementById('incTotalDisplay').textContent = `+${fmtNum(inc)} ${state.currency}`;
+    document.getElementById('expTotalDisplay').textContent = `-${fmtNum(exp)} ${state.currency}`;
+
+    const badge = document.getElementById('balanceStatus');
+    if (current >= 0) {
+      badge.textContent = 'В плюсе';
+      badge.classList.remove('neg');
+    } else {
+      badge.textContent = 'Минус';
+      badge.classList.add('neg');
+    }
+
+    // List
+    const listEl = document.getElementById('txList');
+    document.getElementById('txCountLabel').textContent = `${cycleTxs.length} записей`;
+    if (cycleTxs.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:14px 0;">Пока нет операций в этом цикле</div>`;
+    } else {
+      listEl.innerHTML = cycleTxs.slice().reverse().map(t => `
+        <div class="tx-item">
+          <div class="tx-meta">
+            <span class="tx-cat">${escapeHtml(t.note || (t.type === 'inc' ? 'Поступление' : 'Расход'))}</span>
+            <span class="tx-date">${t.date}</span>
+          </div>
+          <div class="tx-right">
+            <span class="tx-amt ${t.type}">${t.type === 'inc' ? '+' : '-'}${fmtNum(t.amount)} ${state.currency}</span>
+            <button class="del-btn" onclick="deleteTx('${t.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderGoals();
+    renderCalendarDays(start, end);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  document.getElementById('currencySwitch').addEventListener('click', e => {
+    if (e.target.classList.contains('curr-btn')) {
+      state.currency = e.target.dataset.curr;
+      persistState();
+      renderAll();
+    }
+  });
+
+  function shiftCycle(delta) {
+    state.cycleOffset += delta;
+    state.selectedDate = null;
+    persistState();
+    renderAll();
+  }
+
+  function updateReserve(field, val) {
+    state[field] = parseFloat(val) || 0;
+    persistState();
+  }
+
+  function openTxModal(type) {
+    currentTxType = type;
+    document.getElementById('txModalTitle').textContent = type === 'inc' ? 'Добавить доход' : 'Добавить расход';
+    document.getElementById('txAmount').value = '';
+    document.getElementById('txNote').value = '';
+    document.getElementById('txDate').value = formatDateISO(new Date());
+    document.getElementById('txModal').classList.add('open');
+  }
+
+  function saveTx() {
+    const amount = parseFloat(document.getElementById('txAmount').value);
+    if (!amount || amount <= 0) {
+      showToast('Введите сумму больше 0');
+      return;
+    }
+    const note = document.getElementById('txNote').value.trim();
+    const date = document.getElementById('txDate').value || formatDateISO(new Date());
+    const { key } = getCycleBounds(state.cycleOffset);
+
+    state.transactions.push({
+      id: Date.now().toString(36),
+      type: currentTxType,
+      amount,
+      note,
+      date,
+      cycleKey: key
+    });
+    persistState();
+    closeModal('txModal');
+    renderAll();
+    showToast(currentTxType === 'inc' ? 'Доход добавлен' : 'Расход добавлен');
+  }
+
+  function deleteTx(id) {
+    state.transactions = state.transactions.filter(t => t.id !== id);
+    persistState();
+    renderAll();
+    showToast('Запись удалена');
+  }
+
+  function openBaseModal() {
+    const { key } = getCycleBounds(state.cycleOffset);
+    document.getElementById('baseAmountInput').value = state.baseBalances[key] || 0;
+    document.getElementById('baseModal').classList.add('open');
+  }
+
+  function saveBaseBalance() {
+    const { key } = getCycleBounds(state.cycleOffset);
+    const val = parseFloat(document.getElementById('baseAmountInput').value) || 0;
+    state.baseBalances[key] = val;
+    persistState();
+    closeModal('baseModal');
+    renderAll();
+    showToast(`Баланс обновлён: ${fmtNum(val)} ${state.currency}`);
+  }
+
+  function toggleView() {
+    const btn = document.getElementById('navToggleBtn');
+    if (currentView === 'finance') {
+      currentView = 'calendar';
+      document.getElementById('financeView').classList.remove('active');
+      document.getElementById('calendarView').classList.add('active');
+      btn.textContent = '💰 Финансы';
+    } else {
+      currentView = 'finance';
+      document.getElementById('calendarView').classList.remove('active');
+      document.getElementById('financeView').classList.add('active');
+      btn.textContent = '📅 Календарь и Цели';
+    }
+  }
+
+  function openGoalModal() {
+    document.getElementById('goalName').value = '';
+    document.getElementById('goalCurrent').value = '';
+    document.getElementById('goalTarget').value = '';
+    document.getElementById('goalModal').classList.add('open');
+  }
+
+  function saveGoal() {
+    const name = document.getElementById('goalName').value.trim();
+    const current = parseFloat(document.getElementById('goalCurrent').value) || 0;
+    const target = parseFloat(document.getElementById('goalTarget').value) || 0;
+    if (!name || target <= 0) {
+      showToast('Укажите название и сумму цели');
+      return;
+    }
+    state.goals.push({ id: Date.now().toString(36), name, current, target });
+    persistState();
+    closeModal('goalModal');
+    renderGoals();
+    showToast('Цель добавлена');
+  }
+
+  function deleteGoal(id) {
+    state.goals = state.goals.filter(g => g.id !== id);
+    persistState();
+    renderGoals();
+  }
+
+  function renderGoals() {
+    const el = document.getElementById('goalsList');
+    if (!state.goals.length) {
+      el.innerHTML = `<div style="font-size:13px;color:var(--muted);">Цели пока не добавлены</div>`;
+      return;
+    }
+    el.innerHTML = state.goals.map(g => {
+      const pct = Math.min(100, Math.round((g.current / g.target) * 100));
+      return `
+        <div class="goal-item">
+          <div class="goal-top">
+            <span>${escapeHtml(g.name)} (${pct}%)</span>
+            <span>${fmtNum(g.current)} / ${fmtNum(g.target)} ${state.currency} <button class="del-btn" onclick="deleteGoal('${g.id}')">✕</button></span>
+          </div>
+          <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderCalendarDays(start, end) {
+    const grid = document.getElementById('daysGrid');
+    const days = [];
+    let cur = new Date(start);
+    while (cur <= end) {
+      days.push(new Date(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    if (!state.selectedDate) {
+      const todayIso = formatDateISO(new Date());
+      const found = days.find(d => formatDateISO(d) === todayIso);
+      state.selectedDate = formatDateISO(found || days[0]);
+    }
+
+    grid.innerHTML = days.map(d => {
+      const iso = formatDateISO(d);
+      const dayPlan = state.schedule[iso] || {};
+      const hasPlan = Object.values(dayPlan).some(v => v && v.trim() !== '');
+      return `
+        <div class="day-cell ${iso === state.selectedDate ? 'selected' : ''} ${hasPlan ? 'has-plan' : ''}"
+             onclick="selectDay('${iso}')">
+          ${d.getDate()}
+        </div>
+      `;
+    }).join('');
+
+    renderHourly();
+  }
+
+  function selectDay(iso) {
+    state.selectedDate = iso;
+    persistState();
+    renderAll();
+  }
+
+  function renderHourly() {
+    const iso = state.selectedDate;
+    document.getElementById('selectedDayTitle').textContent = `План на ${iso}`;
+    const list = document.getElementById('hourlyList');
+    const dayPlan = state.schedule[iso] || {};
+    let html = '';
+    for (let h = 6; h <= 23; h++) {
+      const label = `${String(h).padStart(2, '0')}:00`;
+      const val = dayPlan[label] || '';
+      html += `
+        <div class="hour-row">
+          <span class="hour-label">${label}</span>
+          <input class="hour-input" type="text" value="${escapeHtml(val)}" placeholder="Задача..."
+                 onchange="saveHour('${iso}','${label}',this.value)">
+        </div>
+      `;
+    }
+    list.innerHTML = html;
+  }
+
+  function saveHour(iso, hour, val) {
+    if (!state.schedule[iso]) state.schedule[iso] = {};
+    state.schedule[iso][hour] = val;
+    persistState();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // Export & Import JSON Backup for iPhone Files
+  function exportBackup() {
+    const dataStr = JSON.stringify(state, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateTag = formatDateISO(new Date());
+    a.href = url;
+    a.download = `finance-backup-${dateTag}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.getElementById('lastSavedHint').textContent = `Копия выгружена (${dateTag}) — сохраните в «Файлы»`;
+    showToast('Файл копии создан');
+  }
+
+  function triggerImport() {
+    document.getElementById('importFileInput').click();
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (typeof imported === 'object' && imported !== null) {
+          state = Object.assign(state, imported);
+          persistState();
+          renderAll();
+          document.getElementById('lastSavedHint').textContent = 'Данные восстановлены из резервной копии';
+          showToast('Данные загружены!');
+        } else {
+          showToast('Неверный формат файла');
+        }
+      } catch (err) {
+        showToast('Ошибка чтения файла');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  loadState();
+  renderAll();
+</script>
+</body>
+</html>
